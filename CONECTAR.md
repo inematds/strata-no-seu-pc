@@ -10,36 +10,41 @@ Você precisa instalar sua ferramenta separadamente e iniciar um modelo no Strat
 strata launch
 ```
 
-No monitor, pressione `q` e escolha manter o servidor em segundo plano. De volta ao terminal:
+O monitor é a tela de acompanhamento que `strata launch` abre no terminal. Pressione `q`: ele pergunta se deve manter o servidor em segundo plano ou parar. Escolha manter para conectar suas ferramentas.
+Claude Code e Codex CLI são assistentes de programação no terminal, instalados separadamente. Prompt é o pedido em texto enviado ao modelo.
+
+## Claude Code
 
 ```sh
-strata connect
+strata connect claude-code
+strata connect claude-code --write
+strata connect claude-code --check
+claude -p "sua tarefa"
 ```
 
-`strata connect` lista Claude Code, Codex CLI, OpenCode, oh-my-pi (`omp`), pi, Hermes Agent, OpenClaw e DeepSeek Harness.
-Escolha a ferramenta na lista e use a configuração que ele imprime: arquivo, ambiente, endereço, chave, modelo e contexto (texto que o modelo considera de uma vez).
-O exemplo completo publicado pela doc é o OpenCode:
+`claude` também é alias de `claude-code` no comando `strata connect`. Sem `--write`, mostra a configuração; com `--write`, grava `~/.claude/settings.json` com backup do arquivo existente. Depois use `claude -p "sua tarefa"` ou `claude` para conversar.
+O gerador configura `ANTHROPIC_BASE_URL` (endereço do Strata **sem /v1**, normalmente `http://127.0.0.1:8080`), `ANTHROPIC_AUTH_TOKEN` (a chave do seu Strata; nenhuma conta da Anthropic é usada), modelo, `CLAUDE_CODE_MAX_CONTEXT_TOKENS` e `CLAUDE_CODE_MAX_OUTPUT_TOKENS`. Use os limites do seu servidor mostrados pelo gerador.
+O aviso `[claude-code:unrecognized_model]` é inofensivo.
+
+## Codex CLI
 
 ```sh
-strata connect opencode
-strata connect opencode --write
-strata connect opencode --check
-strata connect opencode --check --output json
+strata connect codex
+strata connect codex --write
+strata connect codex --check
+codex exec --skip-git-repo-check "sua tarefa"
 ```
 
-- Sem `--write`, mostra a configuração. Com `--write`, pergunta antes de gravar e faz backup de tudo que substituir.
-- `--check` envia um prompt e uma chamada de ferramenta no formato usado pelo cliente. É uma chamada ao servidor escolhido; não foi executada por nós.
-- O resultado só passa se ambas as verificações passarem. A versão da ferramenta conferida pelo fornecedor não comprova seu servidor: são campos separados no monitor.
+Sem `--write`, mostra a configuração; com `--write`, grava `~/.codex/config.toml` com backup do arquivo existente. Defina `STRATA_API_KEY` no terminal em que executará o Codex, com a chave do seu Strata, conforme a saída do gerador. Não é uma chave da OpenAI. A variável é obrigatória: se o servidor não exige chave, o código oficial informa que qualquer texto funciona. Não publique sua chave.
+O aviso `Model metadata ... not found` é inofensivo.
 
-## Claude Code, Codex CLI e os demais
-
-Use a saída de `strata connect` para a ferramenta escolhida. Não transplante o arquivo do OpenCode para Claude Code ou Codex.
-A doc não mostra identificadores de comando para Claude Code ou Codex CLI. Rode `strata connect` sem nada e escolha **Claude Code** na lista; para Codex, escolha **Codex CLI**. Não deduza identificadores a partir desses nomes.
-Claude Code precisa de `CLAUDE_CODE_MAX_CONTEXT_TOKENS` (limite do texto que o modelo considera de uma vez); `strata connect` preenche isso na configuração gerada. A doc também destaca `limit.input` para OpenCode.
-Ela não fornece neste trecho um valor universal nem um arquivo completo para Claude Code ou Codex; deixe o gerador preencher a configuração do seu servidor.
-Hermes precisa da configuração específica para janelas abaixo de 64K. OpenClaw pede Node 24.16 ou mais novo.
+**Atenção:** `--write` muda a configuração global da ferramenta, que passa a usar o Strata. Para voltar, restaure o backup criado (o comando informa o caminho); se não havia arquivo anterior, remova somente a configuração criada. Reverta também as variáveis de ambiente que definiu.
+`--check` verifica a conexão enviando um prompt e uma chamada de ferramenta ao servidor escolhido; esses comandos são instruções para o leitor, não foram executados aqui.
+`strata connect` sem argumentos lista as configurações disponíveis; use o identificador da ferramenta no comando. OpenCode, por exemplo, usa `strata connect opencode`.
 
 ## Quem pode acessar
+
+Para começar, deixe em `local`.
 
 | Opção de `--access` | Alcance | Cuidado |
 |---|---|---|
@@ -59,4 +64,4 @@ O motor local não cobra por token; a energia e seu equipamento continuam por su
 O Strata não envia telemetria. Downloads e atualizações usam a rede; buscas e páginas, modelos externos, túneis e servidores de ferramentas podem enviar dados para fora.
 Os programas conectados têm comportamento de rede próprio. Não trate “IA local” como garantia de que todo o conjunto trabalha sem internet.
 
-Fontes: `docs-oficiais/TERMINAL_LAUNCH.md` (Connect your apps, Access), `docs-oficiais/INSTALL.md`, `docs-oficiais/SAFETY.md`, `FATOS.md`.
+Fontes: [docs-oficiais/harness.py.txt](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/harness.py.txt), [docs-oficiais/TERMINAL_LAUNCH.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/TERMINAL_LAUNCH.md) (Connect your apps, Access), [docs-oficiais/INSTALL.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/INSTALL.md), [docs-oficiais/SAFETY.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/SAFETY.md), [FATOS.md](https://github.com/inematds/strata-no-seu-pc/blob/main/FATOS.md).

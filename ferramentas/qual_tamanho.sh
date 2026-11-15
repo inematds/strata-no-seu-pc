@@ -52,55 +52,69 @@ if [[ "$sistema" == Darwin && ( "$arquitetura" == arm64 || "$arquitetura" == aar
 elif [[ ( "$arquitetura" == aarch64 || "$arquitetura" == arm64 ) ]] && awk -v v="$vram" 'BEGIN {exit !(v==0)}'; then
     unificada=1
 fi
+# QT_UNIFICADA=1 para memória compartilhada não reconhecida (contar só a RAM).
+if [[ "${QT_UNIFICADA:-0}" == 1 ]]; then unificada=1; fi
+if [[ "$sistema" == Linux && ( "$arquitetura" == aarch64 || "$arquitetura" == arm64 ) ]] && [[ -z "${QT_FAKE_RAM_GB+x}" ]] && command -v nvidia-smi >/dev/null 2>&1; then
+    modelo_gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null || true)
+    if [[ "$modelo_gpu" == *GB10* ]]; then unificada=1; fi
+fi
 if [[ -n "${QT_FAKE_DISCO_GB+x}" ]]; then
     disco=$QT_FAKE_DISCO_GB
 else
     disco=$(df -Pk . 2>/dev/null | awk 'NR==2 {printf "%.3f", $4/1048576}')
     if ! numero "$disco"; then disco='não informado'; fi
 fi
-total=$(awk -v r="$ram" -v v="$vram" -v u="$unificada" 'BEGIN {printf "%.3f", r+(u?0:v)}')
+total=$(awk -v r="$ram" -v v="$vram" -v u="$unificada" 'BEGIN {printf "%.0f", r+(u?0:v)}')
 printf 'Sistema: %s | Arquitetura: %s\n' "$sistema" "$arquitetura"
 printf 'RAM: %s GB | VRAM detectada: %s GB\n%s\n' "$ram" "$vram" "$placa"
-printf 'Memória considerada: %s GB | Disco livre na pasta atual: %s GB\n' "$total" "$disco"
+printf 'Soma apenas como referência: %s GB | Disco livre na pasta atual: %s GB\n' "$total" "$disco"
 printf 'Leituras em base binária, exibidas como GB para comparação aproximada com a doc.\n'
-if [[ "$unificada" == 1 ]]; then printf 'Memória unificada/ARM sem VRAM informada: RAM contada uma vez.\n'; fi
+if [[ "$unificada" == 1 ]]; then printf 'Memória unificada (ou ARM sem VRAM separada): RAM contada uma vez.\n'; fi
 printf 'VRAM AMD/Intel não é detectada. Em outra memória compartilhada, não some duas vezes.\n'
 
-# A soma não garante a distribuição. No modo normal, usa especialistas + ~10 GB
-# de RAM (Will it fit?). Contexto e compatibilidade ainda precisam de conferência.
-awk -v r="$ram" -v v="$vram" -v t="$total" -v u="$unificada" -v a="$arquitetura" '
+# RAM dos especialistas + ~10 GB; a soma não escolhe o pacote normal.
+awk -v r="$ram" -v v="$vram" -v t="$total" -v u="$unificada" -v a="$arquitetura" -v os="$sistema" -v disk="$disco" '
+function download(nome, gb, detalhe) {
+    printf "Download de referência — %s: %s GB%s.\n", nome, gb, detalhe
+    if (disk ~ /^[0-9]+([.][0-9]+)?$/) {
+        if (disk+0 < gb) print "AVISO: não cabe no disco livre informado."
+        else print "Disco comporta essa referência; reserve espaço extra para auxiliares e preparação."
+    } else print "Disco não informado: confira o espaço manualmente."
+}
 BEGIN {
     arm=(a=="aarch64" || a=="arm64")
-    print "\nFaixa da TABELA.md (aproximação para baixo):"
-    if(t>=128) print "128+ GB"
-    else if(t>=96) print "96 GB"
-    else if(t>=64) print "64 GB"
-    else if(t>=48) print "48 GB"
-    else if(t>=32) print "32 GB"
-    else print "Abaixo de 32 GB: sem indicação automática."
-    print "Candidato por memória, sujeito ao plano e ao hardware:"
-    if(r>=60 && t>=54.8) print "IQ3_S: o mais lento dos quatro originais; a melhor qualidade da tabela."
-    else if(r>=53 && t>=47) print "IQ3_XXS: mais lento; qualidade ótima."
-    else if(r>=45.5 && t>=39.2) print "IQ2_XS: rápido; qualidade melhor."
-    else if(!arm && r>=44 && t>=37.6) print "Q2_0: mais rápido; qualidade boa."
-    else if(!u && !arm && r>=32 && v>=24) print "Modo pouca RAM: Q2_0 ou IQ2_XS; Coder para código, conforme a doc."
-    else if(!u && !arm && r>=32 && v>=12) print "Coder IQ1_M: candidato para código; confira GPU, buffers e plano."
-    else print "Não há indicação segura automática dos pacotes originais. Consulte a tabela e o plano."
-    if(r>=72) print "Unsloth também merece comparação pela RAM real; veja os requisitos na tabela."
-    if(arm) print "ARM: isso não confirma compatibilidade. No Linux, a doc confirma DGX Spark; Q2_0 e Gyro não rodam nele."
+    print "Regra: especialistas na RAM + ~10 GB para sistema; GPU maior não reduz essa RAM fora do modo pouca RAM."
+    print "Faixa da TABELA.md:"
+    if(arm && os=="Linux" && u && r>=128) {
+        print "128 GB unificados: se for DGX Spark, IQ3_S ou NVFP4; só terminal."
+        print "Outro ARM não tem compatibilidade confirmada. Q2_0 e Gyro não rodam no Spark."
+        download("IQ3_S",84,""); download("NVFP4",128,"")
+    } else if(r>=44) {
+        if(r>=128) print "128+ GB de RAM"
+        else if(r>=96) print "96 GB de RAM"
+        else if(r>=64) print "64 GB de RAM"
+        else if(r>=48) print "48–63 GB de RAM; aplicar os limiares de especialistas da tabela."
+        else print "44–47 GB de RAM; aplicar os limiares de especialistas da tabela."
+        if(r>=60) {print "IQ3_S: 50 GB de especialistas + ~10 GB; melhor qualidade, o mais lento dos quatro originais."; download("IQ3_S",84,"")}
+        else if(r>=53) {print "IQ3_XXS: 43 GB de especialistas + ~10 GB."; download("IQ3_XXS",76," (limite superior da faixa 66–76 GB)")}
+        else if(r>=45.5) {print "IQ2_XS: 35,5 GB de especialistas + ~10 GB."; download("IQ2_XS",76," (limite superior da faixa 66–76 GB)")}
+        else if(!arm || os=="Darwin") {print "Q2_0: 34 GB de especialistas + ~10 GB."; download("Q2_0",76," (limite superior da faixa 66–76 GB)")}
+        else print "RAM abaixo do próximo pacote compatível: confira o plano; Q2_0 não roda no Linux ARM64."
+        if(r>=72) print "Compare também Unsloth pela RAM real: ~72/88/108/118/136 GB, conforme pacote."
+    } else if(!u && !arm && r>=32 && v>=12) {
+        print "PC gamer: pelo menos 32 GB de RAM + placa de 12 GB (linha 40–47 GB totais; 16 + 32 soma 48)."
+        print "Uso geral: Gyro-S, 27,6 GB RAM + VRAM; menor qualidade e mais lento. Para código: Coder, mais lento com leitura do SSD."
+        download("Gyro-S",58.5,""); download("Coder",58.6," (estimativa: shard 1 de 29,6 GB + tabela de ~29 GB; fora auxiliares)")
+        if(v>=24) {
+            print "Placa de 24 GB ou mais: Q2_0 ou IQ2_XS também no modo pouca RAM, conforme a doc."
+            download("Q2_0/IQ2_XS",76," (referência conservadora)")
+        }
+    } else {
+        print "Sem indicação automática segura; consulte TABELA.md e a compatibilidade."
+        print "32 GB totais não comportam os quatro pacotes originais por inteiro."
+    }
+    if(arm) print "ARM não identifica o equipamento: confira plataforma, pacote e plano; memória compartilhada conta uma vez."
 }'
-printf '\nDisco: compare o download e os auxiliares na pasta onde salvará o modelo.\n'
-printf 'A leitura de memória total não desconta os programas abertos. Não é garantia de que cabe.\n'
-printf '\nComando oficial de instalação (apenas impresso, não executado):\n'
-case "$sistema" in
-    Linux|Darwin)
-        printf '%s\n' 'curl -fsSL --connect-timeout 15 --max-time 120 https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh && sh install.sh'
-        ;;
-    MINGW*|MSYS*|CYGWIN*)
-        printf 'No PowerShell:\n%s\n' 'irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex'
-        ;;
-    *) printf 'Sistema não identificado para instalação: veja as checklists.\n' ;;
-esac
-printf '\nO instalador exige hardware e driver compatíveis. Linux no WSL não confirma suporte ao host Windows.\n'
-printf 'Depois de instalar, a doc orienta: strata launch\n'
-printf 'veja TABELA.md\n'
+printf '\nEstimativas: contexto e programas abertos também ocupam memória; não é garantia de que cabe.\n'
+printf 'Gyro: compactação que usa menos memória e é mais lenta. NVFP4: formato de 4 bits da NVIDIA para placas novas.\n'
+printf 'Somente leitura local. Consulte TABELA.md; nenhum comando Strata foi executado.\n'
