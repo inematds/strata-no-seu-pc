@@ -2,6 +2,7 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-11-15 | Planos usavam qwen para outras famílias; chave mascarada copiável, faixa 64 GB incompleta, aviso negativo contraditório e textos EN/ES em PT | Explicitar família/modelo, --show-key e opções do harness; completar TSV, tornar avisos exclusivos e localizar fragmentos | prompt |
 | 2026-11-15 | Faixas da tabela divergiam do script; --plan precedia instalação e moldes de conexão omitiam variáveis | Fonte única TSV para faixas, geração das tabelas e comparação das saídas; mover --plan e completar moldes pelo harness oficial | prompt |
 | 2026-11-15 | Novas variáveis longas estouravam o corpo para 518 px, ocultadas por overflow-x:clip | Permitir quebra em parágrafos e largura mínima zero nos itens de grade; corpo e documento medidos em 390 px | prompt |
 | 2026-11-15 | Página carregada extrapolava 390 px para 398 px nos três idiomas | Acrescentar apenas overflow-x:clip a html e body e medir após carregamento e fontes | prompt |

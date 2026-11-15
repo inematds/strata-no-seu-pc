@@ -1,5 +1,7 @@
 # Instalar no Windows
 
+- [ ] [Antes, veja o tamanho na tabela (passo 2).](../TABELA.md)
+
 - [ ] Confira Windows 10/11 x86-64 e GPU compatível. Windows ARM não é uma rota suportada nesta doc.
 - [ ] Leia [antes de instalar](antes-de-instalar.md) e escolha um tamanho.
 - [ ] Para conversar, abra a [release oficial](https://github.com/Niko1221/Strata/releases/latest) e baixe `Strata-0.2.13-windows-x64-setup.exe`, conforme a cópia da doc. Não escolha um arquivo `strata-engine-…` como instalador.
@@ -24,3 +26,5 @@ O script de tamanho é Bash. Não cole o comando `bash` no PowerShell supondo qu
 Nenhum destes comandos foi executado por nós.
 
 Fontes: `docs-oficiais/INSTALL.md`, `TROUBLESHOOTING.md` e `SAFETY.md`.
+
+Depois de instalar o Strata e abrir um novo terminal, confira o plano antes de baixar o modelo. Escolha somente o comando da opção compatível da tabela; --plan mostra o plano sem iniciar o modelo. Não troque só o tamanho mantendo a família qwen: Coder, Gyro, Unsloth e NVFP4 têm famílias próprias. Para IQ3_S em x86, confirme aqui o download da sua plataforma. [TABELA.md](../TABELA.md).

@@ -3,7 +3,9 @@
 # Não executa Strata, instaladores, downloads, rede ou sudo.
 # QT_FAKE_RAM_GB, QT_FAKE_VRAM_GB, QT_FAKE_ARCH e QT_FAKE_DISCO_GB
 # substituem apenas as leituras correspondentes. Use números não negativos.
-set -u
+set -uo pipefail
+
+main() {
 export LC_ALL=C
 
 numero() { [[ "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]; }
@@ -83,6 +85,9 @@ function download(nome,lo,hi) {
 }
 function opcao(nome, n,b,sobra) {
     n=nome; sub(/ \(.*$/, "",n)
+    family=(n=="Coder"?"coder":n=="Gyro-S"?"gyro":n=="NVFP4"?"nvfp4":n ~ /^UD-/ ?"unsloth":"qwen")
+    model=(n=="Coder"?"IQ1_M":n)
+    printf "strata launch --plan --family %s --model %s\n",family,model
     b=(n=="Q2_0"?34:n=="IQ2_XS"?35.5:n=="IQ3_XXS"?43:n=="IQ3_S"?50:n=="Coder"?23:n=="UD-IQ4_XS"?72:n=="UD-Q4_K_XL"?88:n=="UD-Q5_K_XL"?108:n=="UD-Q6_K_XL"?118:n=="NVFP4"?68:27.6)
     if(n=="Gyro-S") {
         sobra=r+v-b-10
@@ -91,8 +96,8 @@ function opcao(nome, n,b,sobra) {
         sobra=r-b-10
         printf "%s: sobra = %g - %g - 10 = %g GB.\n",nome,r,b,sobra
     }
-    if(sobra<3) print "cabe apertado: prefira o menor, ou feche programas"
-    if(sobra<0) print "Conta negativa no modo normal; só considerar o modo pouca RAM compatível, conferido pelo plano."
+    if(sobra<0) print "não cabe no modo normal; só modo pouca RAM"
+    else if(sobra<3) print "cabe apertado: prefira o menor, ou feche programas"
     if(n=="Q2_0" || n=="IQ2_XS" || n=="IQ3_XXS") download(n,66,76)
     else if(n=="IQ3_S") {
         download(n,84,84)
@@ -122,3 +127,11 @@ if [[ "$sistema" == Linux && ( "$arquitetura" == aarch64 || "$arquitetura" == ar
     printf 'AVISO: Linux ARM64 fora do Spark não está confirmado; Q2_0 e Gyro não rodam nessa plataforma. A lista da faixa não confirma compatibilidade.\n'
 fi
 printf 'Somente leitura local. Consulte TABELA.md; nenhum comando Strata foi executado.\n'
+
+}
+base=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+case "${QT_LANG:-pt}" in
+    pt) main ;;
+    en|es) main 2>&1 | python3 "$base/localizar_saida.py" "$QT_LANG" ;;
+    *) printf "QT_LANG: pt | en | es\n" >&2; exit 1 ;;
+esac

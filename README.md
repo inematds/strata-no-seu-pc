@@ -33,3 +33,11 @@ Kit público e gratuito do INEMA.CLUB. Método: **balcão e despensa**.
 4. 🧠 Você baixa o app ou executa o instalador oficial e escolhe o modelo. O Strata faz o download e prepara os arquivos.
 5. 🧠 Você usa `strata connect`, revisa a configuração, autoriza a gravação com backup e confere a conexão.
 6. 🤖 IA: o modelo local responde no seu computador. Você revisa as respostas e controla o acesso e as ferramentas.
+
+Segundo o README oficial, DeepSeek V4.1-Flash 2.00 bpw na RTX 5070 12 GB + 64 GB de RAM produz 4–6 tokens/s. É uma medição do projeto, não deste kit. ([README](docs-oficiais/strata-README.md)).
+
+O script usa Bash; a saída traduzida com QT_LANG=en ou QT_LANG=es também exige Python 3 instalado. Sem QT_LANG, o padrão é português.
+
+```sh
+bash ferramentas/qual_tamanho.sh
+```

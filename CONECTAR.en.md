@@ -24,13 +24,15 @@ WSL is Linux inside Windows. A shard is one part of a model file. An endpoint is
 
 ## Claude Code
 
+strata connect claude-code and strata connect codex show the masked key by default. Before copying ANTHROPIC_AUTH_TOKEN or STRATA_API_KEY, use strata connect claude-code --show-key or strata connect codex --show-key, respectively; another option is strata launch --show-key. Copy the real key, not the mask.
+
 For users of Claude Code through the subscription: --write changes the global file ~/.claude/settings.json; Claude Code then uses Strata and stops using the subscription for those calls. To preserve the global configuration, open a separate terminal and run strata connect claude-code without --write. Copy all the variables it prints (address, key, models and limits) and export them only in that terminal. The examples below are templates: replace ... with the printed values. Then open claude in that same terminal. To return to the subscription, close that terminal.
 
 Copy ALL the variables printed by strata connect claude-code. It prints JSON, with the variables inside env; JSON is not a terminal command. For each "NAME": "value" pair, use export NAME="value" in Bash or $env:NAME="value" in PowerShell. Replace ... with the actual values, including models and limits. Include CLAUDE_CODE_SIMPLE="1" only if it appears in the JSON (context ≤ 40.960 tokens, 40K). Run claude in that same terminal.
 
 Bash:
 ```sh
-strata connect claude-code
+strata connect claude-code --show-key
 
 export ANTHROPIC_BASE_URL="..."
 export ANTHROPIC_AUTH_TOKEN="..."
@@ -50,7 +52,7 @@ export CLAUDE_CODE_SIMPLE="1"
 
 PowerShell:
 ```powershell
-strata connect claude-code
+strata connect claude-code --show-key
 
 $env:ANTHROPIC_BASE_URL="..."
 $env:ANTHROPIC_AUTH_TOKEN="..."
@@ -69,7 +71,7 @@ $env:CLAUDE_CODE_SIMPLE="1"
 ```
 
 ```sh
-strata connect claude-code
+strata connect claude-code --show-key
 strata connect claude-code --check
 claude -p "your task"
 ```
@@ -82,24 +84,24 @@ The `[claude-code:unrecognized_model]` warning is harmless.
 
 The same caution applies to Codex: --write changes the global ~/.codex/config.toml and switches the provider to Strata. Without changing that file, run strata connect codex without --write; copy the configuration into -c options for that run only, and set STRATA_API_KEY in the separate terminal. The key variable alone does not select Strata. In the template below, replace ... with the generated values; also use the model_context_window and model_auto_compact_token_limit limits printed by the generator. When that run ends and you close the terminal, the global configuration remains as it was.
 
-In Codex, also copy model_providers.strata.stream_idle_timeout_ms=600000, as the official generator sets it. The templates below use -c options for this run only; replace ... with the generated values. The key alone does not select the provider.
+The examples without --write include all the options codex_file writes to harness.py.txt: model_reasoning_summary="auto", approval_policy="never", sandbox_mode="workspace-write" and check_for_update_on_startup=false, as well as the model, provider, limits, and timeout. approval_policy="never" means Codex will not ask for approval. workspace-write allows writing to the workspace. These -c options apply only to this run.
 
 Bash:
 ```sh
-strata connect codex
+strata connect codex --show-key
 export STRATA_API_KEY="..."
-codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
+codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...' -c 'model_reasoning_summary="auto"' -c 'approval_policy="never"' -c 'sandbox_mode="workspace-write"' -c 'check_for_update_on_startup=false'
 ```
 
 PowerShell:
 ```powershell
-strata connect codex
+strata connect codex --show-key
 $env:STRATA_API_KEY="..."
-codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
+codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...' -c 'model_reasoning_summary="auto"' -c 'approval_policy="never"' -c 'sandbox_mode="workspace-write"' -c 'check_for_update_on_startup=false'
 ```
 
 ```sh
-strata connect codex
+strata connect codex --show-key
 strata connect codex --check
 ```
 

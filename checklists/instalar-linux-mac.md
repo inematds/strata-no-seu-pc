@@ -1,5 +1,7 @@
 # Instalar no Linux ou Mac
 
+- [ ] [Antes, veja o tamanho na tabela (passo 2).](../TABELA.md)
+
 - [ ] Linux: confira placa e pacote compatíveis; Intel Arc usa a rota de terminal e tem requisitos próprios de preparação.
 - [ ] Mac: Apple Silicon, macOS 15 ou mais novo. O pacote Mac não suporta Mac Intel.
 - [ ] Leia [antes de instalar](antes-de-instalar.md). No Mac, conte memória unificada uma vez.
@@ -20,3 +22,5 @@ strata launch
 Para DGX Spark/Linux ARM64, siga [a checklist própria](dgx-spark.md). Nenhum destes comandos foi executado por nós.
 
 Fontes: `docs-oficiais/INSTALL.md`, `TROUBLESHOOTING.md`, `DGX_SPARK_LINUX.md`.
+
+Depois de instalar o Strata e abrir um novo terminal, confira o plano antes de baixar o modelo. Escolha somente o comando da opção compatível da tabela; --plan mostra o plano sem iniciar o modelo. Não troque só o tamanho mantendo a família qwen: Coder, Gyro, Unsloth e NVFP4 têm famílias próprias. Para IQ3_S em x86, confirme aqui o download da sua plataforma. [TABELA.md](../TABELA.md).
