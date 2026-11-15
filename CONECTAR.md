@@ -4,6 +4,13 @@ O Strata oferece um servidor compatível com API (interface de comunicação ent
 O endereço padrão é `http://127.0.0.1:8080`. Use o endereço efetivamente mostrado pelo seu servidor.
 Você precisa instalar sua ferramenta separadamente e iniciar um modelo no Strata antes de conferir a conexão.
 
+Instale Node.js com npm em [Node.js](https://nodejs.org). Confira as duas versões antes de instalar as CLIs:
+
+```sh
+node -v
+npm -v
+```
+
 ## Veja, grave, confira
 
 ```sh
@@ -19,22 +26,46 @@ WSL é Linux dentro do Windows. Shard é uma parte do arquivo do modelo. Endpoin
 
 Quem usa Claude Code pela assinatura: --write altera o arquivo global ~/.claude/settings.json; o Claude Code passa a usar o Strata e deixa de usar a assinatura nessas chamadas. Para preservar o global, abra um terminal separado e rode strata connect claude-code sem --write. Copie todas as variáveis que ele imprime (endereço, chave, modelos e limites) e exporte só nesse terminal. Os exemplos abaixo são moldes: substitua ... pelos valores impressos. Depois abra claude nesse mesmo terminal. Para voltar à assinatura, feche esse terminal.
 
+Copie TODAS as variáveis que o strata connect claude-code imprimir. Ele imprime JSON, com as variáveis dentro de env; JSON não é um comando de terminal. Para cada par "NOME": "valor", use export NOME="valor" no Bash ou $env:NOME="valor" no PowerShell. Substitua ... pelos valores reais, inclusive modelos e limites. Inclua CLAUDE_CODE_SIMPLE="1" somente se aparecer no JSON (contexto ≤ 40.960 tokens, 40K). Execute claude nesse mesmo terminal.
+
+Bash:
 ```sh
 strata connect claude-code
 
-# Bash
-export ANTHROPIC_BASE_URL=...
-export ANTHROPIC_AUTH_TOKEN=...
-export ANTHROPIC_MODEL=...
-export CLAUDE_CODE_MAX_CONTEXT_TOKENS=...
-export CLAUDE_CODE_MAX_OUTPUT_TOKENS=...
+export ANTHROPIC_BASE_URL="..."
+export ANTHROPIC_AUTH_TOKEN="..."
+export ANTHROPIC_MODEL="..."
+export ANTHROPIC_SMALL_FAST_MODEL="..."
+export ANTHROPIC_DEFAULT_SONNET_MODEL="..."
+export ANTHROPIC_DEFAULT_OPUS_MODEL="..."
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="..."
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
+export DISABLE_AUTOUPDATER="1"
+export DISABLE_TELEMETRY="1"
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS="..."
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS="..."
+# Somente se estiver no JSON (contexto ≤ 40.960 tokens):
+export CLAUDE_CODE_SIMPLE="1"
+```
 
-# PowerShell
+PowerShell:
+```powershell
+strata connect claude-code
+
 $env:ANTHROPIC_BASE_URL="..."
 $env:ANTHROPIC_AUTH_TOKEN="..."
 $env:ANTHROPIC_MODEL="..."
+$env:ANTHROPIC_SMALL_FAST_MODEL="..."
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL="..."
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL="..."
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL="..."
+$env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
+$env:DISABLE_AUTOUPDATER="1"
+$env:DISABLE_TELEMETRY="1"
 $env:CLAUDE_CODE_MAX_CONTEXT_TOKENS="..."
 $env:CLAUDE_CODE_MAX_OUTPUT_TOKENS="..."
+# Somente se estiver no JSON (contexto ≤ 40.960 tokens):
+$env:CLAUDE_CODE_SIMPLE="1"
 ```
 
 ```sh
@@ -51,15 +82,20 @@ O aviso `[claude-code:unrecognized_model]` é inofensivo.
 
 A mesma cautela vale para o Codex: --write altera ~/.codex/config.toml global e troca o provedor para Strata. Sem alterar esse arquivo, rode strata connect codex sem --write; copie a configuração para opções -c apenas nessa execução, além de definir STRATA_API_KEY no terminal separado. Só a variável da chave não seleciona o Strata. No molde abaixo, substitua ... pelos valores gerados; use também os limites model_context_window e model_auto_compact_token_limit impressos pelo gerador. Ao terminar essa execução e fechar o terminal, a configuração global continua sendo a anterior.
 
+No Codex, copie também model_providers.strata.stream_idle_timeout_ms=600000, como grava o gerador oficial. Os moldes abaixo usam opções -c só nesta execução; substitua ... pelos valores gerados. A chave sozinha não seleciona o provedor.
+
+Bash:
 ```sh
 strata connect codex
+export STRATA_API_KEY="..."
+codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
+```
 
-# Bash
-export STRATA_API_KEY=...
-# PowerShell
+PowerShell:
+```powershell
+strata connect codex
 $env:STRATA_API_KEY="..."
-
-codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
+codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_providers.strata.stream_idle_timeout_ms=600000' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
 ```
 
 ```sh

@@ -18,10 +18,10 @@ Free public kit from INEMA.CLUB. Method: **counter and pantry**.
 
 ## Files
 
-- [DICAS.md (in Portuguese)](DICAS.md): tips, pitfalls, and common problems.
-- [TABELA.md (in Portuguese)](TABELA.md): memory, sizes, and limits.
-- [CONECTAR.md (in Portuguese)](CONECTAR.md): Claude Code, Codex CLI, OpenCode, and access with a key.
-- [Checklists (in Portuguese)](checklists/): [before installing (in Portuguese)](checklists/antes-de-instalar.md), [Windows (in Portuguese)](checklists/instalar-windows.md), [Linux/Mac (in Portuguese)](checklists/instalar-linux-mac.md), [DGX Spark (in Portuguese)](checklists/dgx-spark.md).
+- [DICAS.en.md](DICAS.en.md): tips, pitfalls, and common problems.
+- [TABELA.en.md](TABELA.en.md): memory, sizes, and limits.
+- [CONECTAR.en.md](CONECTAR.en.md): Claude Code, Codex CLI, OpenCode, and access with a key.
+- [Checklists](checklists/): [before installing](checklists/antes-de-instalar.en.md), [Windows](checklists/instalar-windows.en.md), [Linux/Mac](checklists/instalar-linux-mac.en.md), [DGX Spark](checklists/dgx-spark.en.md).
 - [qual_tamanho.sh (in Portuguese)](ferramentas/qual_tamanho.sh): hardware readout, no installation.
 - [FATOS.md (in Portuguese)](FATOS.md) and [docs-oficiais/](docs-oficiais/): local sources.
 

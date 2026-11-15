@@ -64,7 +64,7 @@ else
     disco=$(df -Pk . 2>/dev/null | awk 'NR==2 {printf "%.3f", $4/1048576}')
     if ! numero "$disco"; then disco='não informado'; fi
 fi
-total=$(awk -v r="$ram" -v v="$vram" -v u="$unificada" 'BEGIN {printf "%.0f", r+(u?0:v)}')
+total=$(awk -v r="$ram" -v v="$vram" -v u="$unificada" 'BEGIN {printf "%.1f", r+(u?0:v)}')
 printf 'Sistema: %s | Arquitetura: %s\n' "$sistema" "$arquitetura"
 printf 'RAM: %s GB | VRAM detectada: %s GB\n%s\n' "$ram" "$vram" "$placa"
 printf 'Soma apenas como referência: %s GB | Disco livre na pasta atual: %s GB\n' "$total" "$disco"
@@ -72,75 +72,53 @@ printf 'Leituras em base binária, exibidas como GB para comparação aproximada
 if [[ "$unificada" == 1 ]]; then printf 'Memória unificada (ou ARM sem VRAM separada): RAM contada uma vez.\n'; fi
 printf 'VRAM AMD/Intel não é detectada. Em outra memória compartilhada, não some duas vezes.\n'
 
-# RAM dos especialistas + ~10 GB; a soma não escolhe o pacote normal.
-awk -v r="$ram" -v v="$vram" -v t="$total" -v u="$unificada" -v a="$arquitetura" -v os="$sistema" -v disk="$disco" '
-function download(nome, gb, detalhe) {
-    printf "Download de referência — %s: %s GB%s.\n", nome, gb, detalhe
-    if (disk ~ /^[0-9]+([.][0-9]+)?$/) {
-        if (disk+0 < gb) print "AVISO: não cabe no disco livre informado."
-        else print "Disco comporta essa referência; reserve espaço extra para auxiliares e preparação."
-    } else print "Disco não informado: confira o espaço manualmente."
+# Uma única fonte para classificação e tabelas; limites superiores exclusivos.
+base=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+awk -F '\t' -v r="$ram" -v v="$vram" -v u="$unificada" -v disk="$disco" '
+function download(nome,lo,hi) {
+    printf "Download — %s: %g%s GB; fora auxiliares e preparação.\n",nome,lo,(hi!=lo?"–" hi:"")
+    if(disk !~ /^[0-9]+([.][0-9]+)?$/) print "AVISO: confira o disco manualmente."
+    else if(disk+0<hi) print "AVISO: disco abaixo da referência superior; pode faltar espaço."
+    else print "Disco acima da referência; ainda precisa de espaço extra."
 }
-function opcao(nome, especialistas, sobra) {
-    sobra=r-especialistas-10
-    printf "%s: %g GB de especialistas + 10 GB; sobra = %g - %g - 10 = %g GB.\n", nome, especialistas, r, especialistas, sobra
-    if(sobra<3) print "cabe apertado: prefira o menor, ou feche programas"
-    if(sobra<0) print "A conta fica negativa: não cabe nessa estimativa do modo normal; confira o plano."
-    if(nome=="IQ3_S" || nome=="IQ3_XXS") print nome ": o --plan mostra o tamanho do download."
-    else download(nome,76," (limite superior da faixa conjunta 66–76 GB)")
-}
-BEGIN {
-    arm=(a=="aarch64" || a=="arm64")
-    print "Regra: especialistas na RAM + ~10 GB para sistema; GPU maior não reduz essa RAM fora do modo pouca RAM."
-    print "Faixa da TABELA.md:"
-    nominal=(r>=126?128:r>=94?96:r>=62?64:r>=46?48:r>=30?32:0)
-    # Margem específica do kit para 125 GB lidos no Spark de 128 GB; ARM sozinho não confirma o modelo.
-    spark=(arm && os=="Linux" && u && r>=125)
-    if(spark) nominal=128
-    if(nominal) printf "%s GB lidos (fica na faixa de %s GB da tabela)%s.\n", r, nominal, (spark?" unificados, se for DGX Spark":"")
-    if(r<30) {
-        print "Abaixo do mínimo da doc: a partir de 32 GB de RAM com GPU adequada; sem indicação automática segura."
-    } else if(spark) {
-        print "128 GB unificados: se for DGX Spark, IQ3_S ou NVFP4; só terminal."
-        print "Outro ARM não tem compatibilidade confirmada. Q2_0 e Gyro não rodam no Spark."
-        download("IQ3_S",84,""); download("NVFP4",128,"")
-    } else if(r>=44) {
-        if(r>=126) print "128+ GB de RAM"
-        else if(r>=94) print "96 GB de RAM"
-        else if(r>=62) print "64 GB de RAM"
-        else if(r>=46) print "48 GB nominais de RAM; aplicar os limiares de especialistas da tabela."
-        else print "44–47 GB de RAM; aplicar os limiares de especialistas da tabela."
-        if(r>=62) {
-            opcao("IQ3_XXS",43); opcao("IQ3_S",50)
-            print "IQ3_S com pouca coisa aberta (MODELS.md)."
-        } else if(r>=46) {
-            if(!arm || os=="Darwin") opcao("Q2_0",34)
-            else print "Q2_0 não roda no Linux ARM64."
-            opcao("IQ2_XS",35.5)
-        } else {
-            if(!arm || os=="Darwin") opcao("Q2_0",34)
-            if(r>=45.5) opcao("IQ2_XS",35.5)
-        }
-        if(r>=72) {print "Unsloth UD-IQ4_XS: ~72 GB de RAM."; download("UD-IQ4_XS",94,"")}
-        if(r>=88) {print "Unsloth UD-Q4_K_XL: ~88 GB de RAM."; download("UD-Q4_K_XL",111,"")}
-        if(r>=108) {print "Unsloth UD-Q5_K_XL: ~108 GB de RAM."; download("UD-Q5_K_XL",158,"")}
-        if(r>=118) {print "Unsloth UD-Q6_K_XL: ~118 GB de RAM."; download("UD-Q6_K_XL",169,"")}
-        if(r>=136) {print "Unsloth Q8_0: ~136 GB de RAM."; download("Q8_0",188,"")}
-    } else if(!u && !arm && r>=30 && v>=12) {
-        if(v<=16) printf "PC gamer: %g GB de RAM lidos + placa de %g GB (caso de pouca RAM e VRAM de 12–16 GB).\n", r, v
-        else printf "Seu PC: %g GB de RAM lidos + placa de %g GB.\n", r, v
-        print "Uso geral: Gyro-S, 27,6 GB RAM + VRAM; menor qualidade e mais lento. Para código: Coder, mais lento com leitura do SSD."
-        download("Gyro-S",58.5,""); download("Coder",58.6," (estimativa: parte 1 do arquivo do modelo de 29,6 GB + tabela de ~29 GB; fora auxiliares)")
-        if(v>=24) {
-            print "Placa de 24 GB ou mais: Q2_0 ou IQ2_XS também no modo pouca RAM, conforme a doc."
-            download("Q2_0/IQ2_XS",76," (referência conservadora)")
-        }
+function opcao(nome, n,b,sobra) {
+    n=nome; sub(/ \(.*$/, "",n)
+    b=(n=="Q2_0"?34:n=="IQ2_XS"?35.5:n=="IQ3_XXS"?43:n=="IQ3_S"?50:n=="Coder"?23:n=="UD-IQ4_XS"?72:n=="UD-Q4_K_XL"?88:n=="UD-Q5_K_XL"?108:n=="UD-Q6_K_XL"?118:n=="NVFP4"?68:27.6)
+    if(n=="Gyro-S") {
+        sobra=r+v-b-10
+        printf "%s: sobra conjunta de referência = %g + %g - %g - 10 = %g GB (não confirma a divisão RAM/VRAM).\n",nome,r,v,b,sobra
     } else {
-        print "Sem indicação automática segura; consulte TABELA.md e a compatibilidade."
-        if(t<=32) print "Até 32 GB totais não comportam os quatro pacotes originais por inteiro."
+        sobra=r-b-10
+        printf "%s: sobra = %g - %g - 10 = %g GB.\n",nome,r,b,sobra
     }
-    if(arm) print "ARM não identifica o equipamento: confira plataforma, pacote e plano; memória compartilhada conta uma vez."
-}'
-printf '\nEstimativas: contexto e programas abertos também ocupam memória; não é garantia de que cabe.\n'
-printf 'Gyro: compactação que usa menos memória e é mais lenta. NVFP4: formato de 4 bits da NVIDIA para placas novas.\n'
+    if(sobra<3) print "cabe apertado: prefira o menor, ou feche programas"
+    if(sobra<0) print "Conta negativa no modo normal; só considerar o modo pouca RAM compatível, conferido pelo plano."
+    if(n=="Q2_0" || n=="IQ2_XS" || n=="IQ3_XXS") download(n,66,76)
+    else if(n=="IQ3_S") {
+        download(n,84,84)
+        print "84 GB: referência do DGX Spark; confirme o download do pacote da sua plataforma com --plan após instalar."
+    }
+    else if(n=="Gyro-S") download(n,58.5,58.5)
+    else if(n=="Coder") {download(n,58.6,58.6); print "Coder: estimativa do kit (29,6 + ~29 GB)."}
+    else if(n=="UD-IQ4_XS") download(n,94,94)
+    else if(n=="UD-Q4_K_XL") download(n,111,111)
+    else if(n=="UD-Q5_K_XL") download(n,158,158)
+    else if(n=="UD-Q6_K_XL") download(n,169,169)
+    else if(n=="NVFP4") {download(n,128,128); print "68 GB: arquivo de especialistas com mmap no Spark; contexto, cache e tabela também disputam memória."}
+}
+$1==(u?"unificada":"separada") && r>=$2 && ($3==0 || r<$3) {
+    print "Faixa: " $4
+    print "Opções: " $5
+    if($5!="Sem indicação automática segura") {
+        count=split($5,options,"; ")
+        for(i=1;i<=count;i++) opcao(options[i])
+    }
+    if(!u && r>=30 && r<46) print "Condição: GPU compatível de pelo menos 12 GB; Coder usa pouca RAM. A soma não escolhe a faixa."
+    if(!u && r>=30 && r<46 && v<12) print "AVISO: GPU abaixo da condição desta linha; sem indicação automática segura."
+    if(u) print "Memória unificada conta uma vez. Mac: Apple Silicon/macOS 15+. Spark: confirme 128 GB nominais; Q2_0/Gyro não rodam. Outro ARM não está confirmado."
+    print "Estimativas com reserva de 10 GB; contexto e buffers podem exigir mais. Não é memória livre medida nem garantia de que cabe."
+}' "$base/faixas.tsv"
+if [[ "$sistema" == Linux && ( "$arquitetura" == aarch64 || "$arquitetura" == arm64 ) && "$unificada" == 0 ]]; then
+    printf 'AVISO: Linux ARM64 fora do Spark não está confirmado; Q2_0 e Gyro não rodam nessa plataforma. A lista da faixa não confirma compatibilidade.\n'
+fi
 printf 'Somente leitura local. Consulte TABELA.md; nenhum comando Strata foi executado.\n'

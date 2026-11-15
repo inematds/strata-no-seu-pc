@@ -2,6 +2,8 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-11-15 | Faixas da tabela divergiam do script; --plan precedia instalação e moldes de conexão omitiam variáveis | Fonte única TSV para faixas, geração das tabelas e comparação das saídas; mover --plan e completar moldes pelo harness oficial | prompt |
+| 2026-11-15 | Novas variáveis longas estouravam o corpo para 518 px, ocultadas por overflow-x:clip | Permitir quebra em parágrafos e largura mínima zero nos itens de grade; corpo e documento medidos em 390 px | prompt |
 | 2026-11-15 | Página carregada extrapolava 390 px para 398 px nos três idiomas | Acrescentar apenas overflow-x:clip a html e body e medir após carregamento e fontes | prompt |
 | 2026-11-15 | Script ocultava a segunda opção de RAM, atribuía 12 GB a outras placas e generalizava download do Spark; guia omitia alternativa à configuração global | Mostrar pares e sobra, descrever VRAM lida, consultar --plan e documentar sessão isolada nos três idiomas | prompt |
 | 2026-11-15 | Tradutor retornou JSON com chaves extras e quebras escapadas | Corrigir só o invólucro JSON e normalizar quebras antes de validar e aplicar | prompt |

@@ -18,10 +18,10 @@ Kit público y gratuito de INEMA.CLUB. Método: **mostrador y despensa**.
 
 ## Los archivos
 
-- [DICAS.md (en portugués)](DICAS.md): consejos, trampas y problemas frecuentes.
-- [TABELA.md (en portugués)](TABELA.md): memoria, tamaños y límites.
-- [CONECTAR.md (en portugués)](CONECTAR.md): Claude Code, Codex CLI, OpenCode y acceso con clave.
-- [Checklists (en portugués)](checklists/): [antes de instalar (en portugués)](checklists/antes-de-instalar.md), [Windows (en portugués)](checklists/instalar-windows.md), [Linux/Mac (en portugués)](checklists/instalar-linux-mac.md), [DGX Spark (en portugués)](checklists/dgx-spark.md).
+- [DICAS.es.md](DICAS.es.md): consejos, trampas y problemas frecuentes.
+- [TABELA.es.md](TABELA.es.md): memoria, tamaños y límites.
+- [CONECTAR.es.md](CONECTAR.es.md): Claude Code, Codex CLI, OpenCode y acceso con clave.
+- [Checklists](checklists/): [antes de instalar](checklists/antes-de-instalar.es.md), [Windows](checklists/instalar-windows.es.md), [Linux/Mac](checklists/instalar-linux-mac.es.md), [DGX Spark](checklists/dgx-spark.es.md).
 - [qual_tamanho.sh (en portugués)](ferramentas/qual_tamanho.sh): lectura de hardware, sin instalación.
 - [FATOS.md (en portugués)](FATOS.md) y [docs-oficiais/](docs-oficiais/): fuentes locales.
 
