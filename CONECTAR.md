@@ -13,11 +13,32 @@ strata launch
 O monitor é a tela de acompanhamento que `strata launch` abre no terminal. Pressione `q`: ele pergunta se deve manter o servidor em segundo plano ou parar. Escolha manter para conectar suas ferramentas.
 Claude Code e Codex CLI são assistentes de programação no terminal, instalados separadamente. Prompt é o pedido em texto enviado ao modelo.
 
+WSL é Linux dentro do Windows. Shard é uma parte do arquivo do modelo. Endpoint é um endereço do servidor que recebe um tipo de pedido. Alias é um nome alternativo para o mesmo comando. Variável de ambiente é um valor com nome que o terminal passa aos programas abertos nele.
+
 ## Claude Code
+
+Quem usa Claude Code pela assinatura: --write altera o arquivo global ~/.claude/settings.json; o Claude Code passa a usar o Strata e deixa de usar a assinatura nessas chamadas. Para preservar o global, abra um terminal separado e rode strata connect claude-code sem --write. Copie todas as variáveis que ele imprime (endereço, chave, modelos e limites) e exporte só nesse terminal. Os exemplos abaixo são moldes: substitua ... pelos valores impressos. Depois abra claude nesse mesmo terminal. Para voltar à assinatura, feche esse terminal.
 
 ```sh
 strata connect claude-code
-strata connect claude-code --write
+
+# Bash
+export ANTHROPIC_BASE_URL=...
+export ANTHROPIC_AUTH_TOKEN=...
+export ANTHROPIC_MODEL=...
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=...
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=...
+
+# PowerShell
+$env:ANTHROPIC_BASE_URL="..."
+$env:ANTHROPIC_AUTH_TOKEN="..."
+$env:ANTHROPIC_MODEL="..."
+$env:CLAUDE_CODE_MAX_CONTEXT_TOKENS="..."
+$env:CLAUDE_CODE_MAX_OUTPUT_TOKENS="..."
+```
+
+```sh
+strata connect claude-code
 strata connect claude-code --check
 claude -p "sua tarefa"
 ```
@@ -28,11 +49,22 @@ O aviso `[claude-code:unrecognized_model]` é inofensivo.
 
 ## Codex CLI
 
+A mesma cautela vale para o Codex: --write altera ~/.codex/config.toml global e troca o provedor para Strata. Sem alterar esse arquivo, rode strata connect codex sem --write; copie a configuração para opções -c apenas nessa execução, além de definir STRATA_API_KEY no terminal separado. Só a variável da chave não seleciona o Strata. No molde abaixo, substitua ... pelos valores gerados; use também os limites model_context_window e model_auto_compact_token_limit impressos pelo gerador. Ao terminar essa execução e fechar o terminal, a configuração global continua sendo a anterior.
+
 ```sh
 strata connect codex
-strata connect codex --write
+
+# Bash
+export STRATA_API_KEY=...
+# PowerShell
+$env:STRATA_API_KEY="..."
+
+codex -c 'model="..."' -c 'model_provider="strata"' -c 'model_providers.strata.name="Strata (local)"' -c 'model_providers.strata.base_url="..."' -c 'model_providers.strata.wire_api="responses"' -c 'model_providers.strata.env_key="STRATA_API_KEY"' -c 'model_context_window=...' -c 'model_auto_compact_token_limit=...'
+```
+
+```sh
+strata connect codex
 strata connect codex --check
-codex exec --skip-git-repo-check "sua tarefa"
 ```
 
 Sem `--write`, mostra a configuração; com `--write`, grava `~/.codex/config.toml` com backup do arquivo existente. Defina `STRATA_API_KEY` no terminal em que executará o Codex, com a chave do seu Strata, conforme a saída do gerador. Não é uma chave da OpenAI. A variável é obrigatória: se o servidor não exige chave, o código oficial informa que qualquer texto funciona. Não publique sua chave.
@@ -65,3 +97,5 @@ O Strata não envia telemetria. Downloads e atualizações usam a rede; buscas e
 Os programas conectados têm comportamento de rede próprio. Não trate “IA local” como garantia de que todo o conjunto trabalha sem internet.
 
 Fontes: [docs-oficiais/harness.py.txt](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/harness.py.txt), [docs-oficiais/TERMINAL_LAUNCH.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/TERMINAL_LAUNCH.md) (Connect your apps, Access), [docs-oficiais/INSTALL.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/INSTALL.md), [docs-oficiais/SAFETY.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/SAFETY.md), [FATOS.md](https://github.com/inematds/strata-no-seu-pc/blob/main/FATOS.md).
+
+Se já usou --write, fechar o terminal não desfaz a mudança global: restaure o backup de ~/.claude/settings.json ou ~/.codex/config.toml indicado pelo comando; se não havia arquivo anterior, remova somente a configuração criada. Reverta também as variáveis de ambiente. --check envia um pedido e uma chamada de ferramenta ao servidor escolhido; não foi executado aqui.

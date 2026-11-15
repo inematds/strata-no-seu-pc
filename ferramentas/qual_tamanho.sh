@@ -81,6 +81,14 @@ function download(nome, gb, detalhe) {
         else print "Disco comporta essa referência; reserve espaço extra para auxiliares e preparação."
     } else print "Disco não informado: confira o espaço manualmente."
 }
+function opcao(nome, especialistas, sobra) {
+    sobra=r-especialistas-10
+    printf "%s: %g GB de especialistas + 10 GB; sobra = %g - %g - 10 = %g GB.\n", nome, especialistas, r, especialistas, sobra
+    if(sobra<3) print "cabe apertado: prefira o menor, ou feche programas"
+    if(sobra<0) print "A conta fica negativa: não cabe nessa estimativa do modo normal; confira o plano."
+    if(nome=="IQ3_S" || nome=="IQ3_XXS") print nome ": o --plan mostra o tamanho do download."
+    else download(nome,76," (limite superior da faixa conjunta 66–76 GB)")
+}
 BEGIN {
     arm=(a=="aarch64" || a=="arm64")
     print "Regra: especialistas na RAM + ~10 GB para sistema; GPU maior não reduz essa RAM fora do modo pouca RAM."
@@ -89,7 +97,7 @@ BEGIN {
     # Margem específica do kit para 125 GB lidos no Spark de 128 GB; ARM sozinho não confirma o modelo.
     spark=(arm && os=="Linux" && u && r>=125)
     if(spark) nominal=128
-    if(nominal) printf "%s GB lidos ≈ PC de %s GB%s.\n", r, nominal, (spark?" unificados, se for DGX Spark":"")
+    if(nominal) printf "%s GB lidos (fica na faixa de %s GB da tabela)%s.\n", r, nominal, (spark?" unificados, se for DGX Spark":"")
     if(r<30) {
         print "Abaixo do mínimo da doc: a partir de 32 GB de RAM com GPU adequada; sem indicação automática segura."
     } else if(spark) {
@@ -102,20 +110,27 @@ BEGIN {
         else if(r>=62) print "64 GB de RAM"
         else if(r>=46) print "48 GB nominais de RAM; aplicar os limiares de especialistas da tabela."
         else print "44–47 GB de RAM; aplicar os limiares de especialistas da tabela."
-        if(r>=60) {print "IQ3_S: 50 GB de especialistas + ~10 GB; melhor qualidade, o mais lento dos quatro originais."; download("IQ3_S",84,"")}
-        else if(r>=53) {print "IQ3_XXS: 43 GB de especialistas + ~10 GB."; download("IQ3_XXS",76," (limite superior da faixa 66–76 GB)")}
-        else if(r>=45.5) {print "IQ2_XS: 35,5 GB de especialistas + ~10 GB."; download("IQ2_XS",76," (limite superior da faixa 66–76 GB)")}
-        else if(!arm || os=="Darwin") {print "Q2_0: 34 GB de especialistas + ~10 GB."; download("Q2_0",76," (limite superior da faixa 66–76 GB)")}
-        else print "RAM abaixo do próximo pacote compatível: confira o plano; Q2_0 não roda no Linux ARM64."
+        if(r>=62) {
+            opcao("IQ3_XXS",43); opcao("IQ3_S",50)
+            print "IQ3_S com pouca coisa aberta (MODELS.md)."
+        } else if(r>=46) {
+            if(!arm || os=="Darwin") opcao("Q2_0",34)
+            else print "Q2_0 não roda no Linux ARM64."
+            opcao("IQ2_XS",35.5)
+        } else {
+            if(!arm || os=="Darwin") opcao("Q2_0",34)
+            if(r>=45.5) opcao("IQ2_XS",35.5)
+        }
         if(r>=72) {print "Unsloth UD-IQ4_XS: ~72 GB de RAM."; download("UD-IQ4_XS",94,"")}
         if(r>=88) {print "Unsloth UD-Q4_K_XL: ~88 GB de RAM."; download("UD-Q4_K_XL",111,"")}
         if(r>=108) {print "Unsloth UD-Q5_K_XL: ~108 GB de RAM."; download("UD-Q5_K_XL",158,"")}
         if(r>=118) {print "Unsloth UD-Q6_K_XL: ~118 GB de RAM."; download("UD-Q6_K_XL",169,"")}
         if(r>=136) {print "Unsloth Q8_0: ~136 GB de RAM."; download("Q8_0",188,"")}
     } else if(!u && !arm && r>=30 && v>=12) {
-        print "PC gamer: cerca de 32 GB nominais de RAM + placa de 12 GB (linha 40–47 GB totais; 16 + 32 soma 48)."
+        if(v<=16) printf "PC gamer: %g GB de RAM lidos + placa de %g GB (caso de pouca RAM e VRAM de 12–16 GB).\n", r, v
+        else printf "Seu PC: %g GB de RAM lidos + placa de %g GB.\n", r, v
         print "Uso geral: Gyro-S, 27,6 GB RAM + VRAM; menor qualidade e mais lento. Para código: Coder, mais lento com leitura do SSD."
-        download("Gyro-S",58.5,""); download("Coder",58.6," (estimativa: shard 1 de 29,6 GB + tabela de ~29 GB; fora auxiliares)")
+        download("Gyro-S",58.5,""); download("Coder",58.6," (estimativa: parte 1 do arquivo do modelo de 29,6 GB + tabela de ~29 GB; fora auxiliares)")
         if(v>=24) {
             print "Placa de 24 GB ou mais: Q2_0 ou IQ2_XS também no modo pouca RAM, conforme a doc."
             download("Q2_0/IQ2_XS",76," (referência conservadora)")
