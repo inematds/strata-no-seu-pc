@@ -81,3 +81,10 @@ Intel Arc (Linux) · Apple Silicon M1 ou mais novo · AMD Ryzen AI Max (Strix Ha
 - "Script único empezá acá" → hoje é app de desktop ou `install.sh` + `strata launch` (o START-HERE.bat ainda existe no repo, Windows).
 - "24.500 especialistas" → 24.576. "94 GB pede mais de 80 GB" → UD-IQ4_XS baixa 94 GB e pede ~72 GB de RAM p/ todos os especialistas.
 - Números em 1ª pessoa ("minha 5080 dá 60 tokens/s", "instalei na 3060 Ti de 8 GB") → não medimos; não falar como se fosse nosso.
+
+## Complemento da terceira revisão (15/11/2026)
+- MODELS.md, histórico: RTX 5070 12 GB + Ryzen 5 7600 + 64 GB de RAM: Q2_0 94/76/2.650; IQ2_XS 79/63/2.090; IQ3_XXS 62/49/1.750; IQ3_S 53/46/1.620; Coder 55/43/2.180 tokens/s (resposta curta / resposta 128K / leitura 32K). Motor 0.1.26, salvo Q2_0 em 0.1.36; não remedido integralmente para a versão atual.
+- DeepSeek 2.00 bpw na RTX 3060 12 GB + 46 GB RAM: README registra 9–11 tokens/s (Strata 0.2.5); MODELS.md registra 6–9 (0.2.4, antes da opção Speed). Não unificar os dois registros.
+- MODELS.md, R9700 32 GB, motores anteriores a 0.1.45.3: Unsloth UD-Q4_K_XL 63 tokens/s em narrativa e 87 em código; IQ3_S na mesma placa 75/95. UD-IQ4_XS não aparece nessa tabela de velocidade.
+- harness.py.txt informa `npm i -g @anthropic-ai/claude-code` e `npm i -g @openai/codex`. As CLIs precisam de Node.js/npm.
+- TERMINAL_LAUNCH.md: `strata launch --show-key` imprime a chave; na tela Connect, `k` revela. AI_SETUP.md orienta status, doctor, `/health` e `/v1/models`; saída 0 sozinha não confirma serviço iniciado.

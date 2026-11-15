@@ -85,24 +85,35 @@ BEGIN {
     arm=(a=="aarch64" || a=="arm64")
     print "Regra: especialistas na RAM + ~10 GB para sistema; GPU maior não reduz essa RAM fora do modo pouca RAM."
     print "Faixa da TABELA.md:"
-    if(arm && os=="Linux" && u && r>=128) {
+    nominal=(r>=126?128:r>=94?96:r>=62?64:r>=46?48:r>=30?32:0)
+    # Margem específica do kit para 125 GB lidos no Spark de 128 GB; ARM sozinho não confirma o modelo.
+    spark=(arm && os=="Linux" && u && r>=125)
+    if(spark) nominal=128
+    if(nominal) printf "%s GB lidos ≈ PC de %s GB%s.\n", r, nominal, (spark?" unificados, se for DGX Spark":"")
+    if(r<30) {
+        print "Abaixo do mínimo da doc: a partir de 32 GB de RAM com GPU adequada; sem indicação automática segura."
+    } else if(spark) {
         print "128 GB unificados: se for DGX Spark, IQ3_S ou NVFP4; só terminal."
         print "Outro ARM não tem compatibilidade confirmada. Q2_0 e Gyro não rodam no Spark."
         download("IQ3_S",84,""); download("NVFP4",128,"")
     } else if(r>=44) {
-        if(r>=128) print "128+ GB de RAM"
-        else if(r>=96) print "96 GB de RAM"
-        else if(r>=64) print "64 GB de RAM"
-        else if(r>=48) print "48–63 GB de RAM; aplicar os limiares de especialistas da tabela."
+        if(r>=126) print "128+ GB de RAM"
+        else if(r>=94) print "96 GB de RAM"
+        else if(r>=62) print "64 GB de RAM"
+        else if(r>=46) print "48 GB nominais de RAM; aplicar os limiares de especialistas da tabela."
         else print "44–47 GB de RAM; aplicar os limiares de especialistas da tabela."
         if(r>=60) {print "IQ3_S: 50 GB de especialistas + ~10 GB; melhor qualidade, o mais lento dos quatro originais."; download("IQ3_S",84,"")}
         else if(r>=53) {print "IQ3_XXS: 43 GB de especialistas + ~10 GB."; download("IQ3_XXS",76," (limite superior da faixa 66–76 GB)")}
         else if(r>=45.5) {print "IQ2_XS: 35,5 GB de especialistas + ~10 GB."; download("IQ2_XS",76," (limite superior da faixa 66–76 GB)")}
         else if(!arm || os=="Darwin") {print "Q2_0: 34 GB de especialistas + ~10 GB."; download("Q2_0",76," (limite superior da faixa 66–76 GB)")}
         else print "RAM abaixo do próximo pacote compatível: confira o plano; Q2_0 não roda no Linux ARM64."
-        if(r>=72) print "Compare também Unsloth pela RAM real: ~72/88/108/118/136 GB, conforme pacote."
-    } else if(!u && !arm && r>=32 && v>=12) {
-        print "PC gamer: pelo menos 32 GB de RAM + placa de 12 GB (linha 40–47 GB totais; 16 + 32 soma 48)."
+        if(r>=72) {print "Unsloth UD-IQ4_XS: ~72 GB de RAM."; download("UD-IQ4_XS",94,"")}
+        if(r>=88) {print "Unsloth UD-Q4_K_XL: ~88 GB de RAM."; download("UD-Q4_K_XL",111,"")}
+        if(r>=108) {print "Unsloth UD-Q5_K_XL: ~108 GB de RAM."; download("UD-Q5_K_XL",158,"")}
+        if(r>=118) {print "Unsloth UD-Q6_K_XL: ~118 GB de RAM."; download("UD-Q6_K_XL",169,"")}
+        if(r>=136) {print "Unsloth Q8_0: ~136 GB de RAM."; download("Q8_0",188,"")}
+    } else if(!u && !arm && r>=30 && v>=12) {
+        print "PC gamer: cerca de 32 GB nominais de RAM + placa de 12 GB (linha 40–47 GB totais; 16 + 32 soma 48)."
         print "Uso geral: Gyro-S, 27,6 GB RAM + VRAM; menor qualidade e mais lento. Para código: Coder, mais lento com leitura do SSD."
         download("Gyro-S",58.5,""); download("Coder",58.6," (estimativa: shard 1 de 29,6 GB + tabela de ~29 GB; fora auxiliares)")
         if(v>=24) {
@@ -111,7 +122,7 @@ BEGIN {
         }
     } else {
         print "Sem indicação automática segura; consulte TABELA.md e a compatibilidade."
-        print "32 GB totais não comportam os quatro pacotes originais por inteiro."
+        if(t<=32) print "Até 32 GB totais não comportam os quatro pacotes originais por inteiro."
     }
     if(arm) print "ARM não identifica o equipamento: confira plataforma, pacote e plano; memória compartilhada conta uma vez."
 }'

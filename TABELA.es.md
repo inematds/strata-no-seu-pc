@@ -14,12 +14,12 @@ Q2_0, IQ2_XS, IQ3_XXS, IQ3_S son tamaños (paquetes) del mismo modelo; ISTA-DASL
 | Alternativa: DeepSeek V4.1-Flash | Tarjeta de 12 GB o más + 46–64 GB de RAM + 257 GB de disco para el paquete 2.00 bpw (bits por peso del modelo). El README distingue entre descarga y espacio libre: unos 265 GB libres. | RTX 3060 12 GB + 46 GB de RAM: de 9 a 11 tokens/s de respuesta en el README, Strata 0.2.5. |
 | 48 GB de RAM | Q2_0 (37,6 GB) o IQ2_XS (39,2 GB), con RAM para los especialistas + ~10 GB. La documentación confirma ambos con 48 GB de RAM. | Q2_0: más rápido, buena. IQ2_XS: rápido, mejor. |
 | 64 GB de RAM | IQ3_XXS (47,0 GB) o IQ3_S (54,8 GB), según la RAM libre y el contexto. La documentación confirma todos con 64 GB de RAM; IQ3_S, con pocas cosas abiertas. | IQ3_XXS: más lento, excelente. IQ3_S: el más lento, el mejor. |
-| 96 GB de RAM | Los cuatro ISTA-DASLab son candidatos. Unsloth UD-IQ4_XS pide ~72 GB de RAM; UD-Q4_K_XL, ~88 GB de RAM. La suma no sustituye este requisito. | ISTA: la misma escala de arriba. Unsloth: calidad medida por concordancia (consulta la tabla completa); no se informa una velocidad comparable. |
+| 96 GB de RAM | Los cuatro ISTA-DASLab son candidatos. Unsloth UD-IQ4_XS pide ~72 GB de RAM; UD-Q4_K_XL, ~88 GB de RAM. La suma no sustituye este requisito. | En la R9700 de 32 GB: UD-Q4_K_XL alcanza 63 tokens/s en narrativa y 87 en código; IQ3_S en la misma tarjeta: 75 y 95. UD-IQ4_XS no tiene una línea de velocidad en esta tabla. Mediciones históricas, motores anteriores a 0.1.45.3 (MODELS.md); no son una promesa para un PC de 96 GB. |
 | 128+ GB de RAM | ISTA-DASLab con más espacio para el sistema. Compara Unsloth según la RAM real: Q8_0 todavía pide ~136 GB de RAM; no basta con tener 128 GB en total. | IQ3_S empata con el modelo completo en las pruebas publicadas; no es una garantía para todas las tareas. |
 | DGX Spark | 128 GB unificados, contados una sola vez. IQ3_S o NVFP4 (formato de 4 bits de NVIDIA para tarjetas nuevas); solo terminal. DGX Spark es un ordenador compacto de NVIDIA con 128 GB de memoria unificada. Q2_0 y Gyro no funcionan en Linux ARM64 (arquitectura de procesador ARM de 64 bits). | IQ3_S: unos 46 tokens/s, medidos por el proyecto en ese equipo. |
 | Mac Apple Silicon | La memoria unificada se cuenta una sola vez. macOS 15 o posterior; consulta el paquete compatible y el plan. El paquete para Mac no admite Mac Intel. | No traslades al Mac la velocidad de una tarjeta NVIDIA. |
 
-Para un uso general cómodo, la documentación recomienda 48–64 GB de RAM; con menos, Gyro o Coder, que son más lentos.
+La documentación dice literalmente: With 64 GB of RAM every size fits (IQ3_S with little else open). With 48 GB, Q2_0 and IQ2_XS fit. (MODELS.md).
 
 ## La división importa
 
@@ -49,7 +49,7 @@ La recomendación de la documentación empieza por ISTA-DASLab, luego Unsloth, G
 | Q8_0 | 188 GB | ~136 GB | 100% |
 
 Un token es un fragmento de texto. El porcentaje mide la concordancia en la primera opción de token, no una puntuación general de inteligencia.
-IQ3_S marca 87,7% en esta comparación; Q8_0 es la referencia. La documentación no proporciona una escala de velocidad equivalente para estos paquetes Unsloth.
+IQ3_S marca 87,7% en esta comparación; Q8_0 es la referencia.
 
 ## Modo de poca RAM
 
@@ -68,3 +68,9 @@ El script `ferramentas/qual_tamanho.sh` usa estos umbrales de RAM y compara el e
 Si la memoria compartida no se reconoce, usa `QT_UNIFICADA=1 bash ferramentas/qual_tamanho.sh` para contar la RAM una vez.
 
 Fuentes: [docs-oficiais/MODELS.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/MODELS.md) (Pick by memory, Will it fit?, Unsloth), [docs-oficiais/INSTALL.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/INSTALL.md), [docs-oficiais/DGX_SPARK_LINUX.md](https://github.com/inematds/strata-no-seu-pc/blob/main/docs-oficiais/DGX_SPARK_LINUX.md) y [FATOS.md](https://github.com/inematds/strata-no-seu-pc/blob/main/FATOS.md). Son cifras medidas por el proyecto y su comunidad, no por nosotros.
+
+Margen del kit para MemTotal por debajo de la RAM instalada: ≥30 ≈32 GB; ≥46 ≈48; ≥62 ≈64; ≥94 ≈96; ≥126 ≈128. El margen identifica el PC; la elección normal usa la RAM detectada y los umbrales siguientes. En Linux ARM con memoria unificada, 125 GB detectados pueden corresponder a un Spark de 128 GB: confirme el equipo.
+
+Menos de 30 GB de RAM detectados — Por debajo del mínimo de la documentación (32 GB nominales con una GPU adecuada). No hay una recomendación automática segura. — Sumar VRAM no resuelve este mínimo.
+
+30–43,9 GB de RAM detectados — Con una GPU de al menos 12 GB, Gyro-S o Coder; con una GPU de 24 GB, Q2_0/IQ2_XS también en el modo de poca RAM. Con una GPU de menos de 12 GB (p. ej., 40 GB de RAM + 8 GB de VRAM), no hay una recomendación automática segura. — Las lecturas del SSD son más lentas; compruebe la compatibilidad.
