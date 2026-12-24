@@ -25,6 +25,34 @@ Kit público e gratuito do INEMA.CLUB. Método: **balcão e despensa**.
 - [qual_tamanho.sh](ferramentas/qual_tamanho.sh): leitura de hardware, sem instalação.
 - [FATOS.md](FATOS.md) e [docs-oficiais/](docs-oficiais/): fontes locais.
 
+## Quanto custa
+
+O guia, o kit e o Strata são gratuitos. A IA roda no seu computador e não cobra por pergunta. Você precisa ter um computador compatível, com memória e espaço em disco, e paga a energia e a internet. Se precisar comprar peças, confira o preço no site oficial.
+
+- **🧠 IA:** A IA local responde no seu computador e não gasta o limite de nenhum plano. Só gasta se você usar uma ferramenta ligada à sua assinatura, e não ao Strata.
+- **⚙️ Programa, sem IA:** O script que lê memória, placa e disco, o Strata e a conexão das ferramentas rodam no seu computador, sem cobrança por uso.
+- **🔌 Serviço externo:** O endereço local do Strata não cobra por uso. Modelos externos, túneis e outros serviços são opcionais e têm regras próprias. Confira o preço no site oficial.
+
+## O que vem no kit
+
+Este kit serve para você descobrir que tamanho de IA tentar no seu computador, preparar a instalação do Strata e conectar suas ferramentas. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Leitor do seu computador](ferramentas/qual_tamanho.sh)**: lê memória, placa NVIDIA e disco livre e sugere tamanhos de modelo para conferir, sem instalar nada.
+- **[Tabela de tamanhos](TABELA.md)**: mostra as opções de modelo para cada faixa de memória, com a conta da sobra e o espaço em disco.
+- **[Lista para antes de instalar](checklists/antes-de-instalar.md)**: confere placa, memória, disco, internet e driver (programa que faz a placa funcionar) antes do download.
+- **[Listas de instalação por sistema](checklists/)**: guiam a instalação no Windows, no Linux e no Mac, pelo aplicativo ou pelo terminal (janela de comandos).
+- **[Lista para o DGX Spark](checklists/dgx-spark.md)**: separa o que roda e o que não roda nesse computador da NVIDIA e traz os comandos oficiais de instalação.
+- **[Guia de conexão](CONECTAR.md)**: ensina a ligar Claude Code e Codex ao Strata, a voltar ao que era antes e a controlar quem acessa.
+
+**O que vem junto**
+
+- **[20 dicas e pegadinhas](DICAS.md)**: explicam escolha, instalação, privacidade e erros frequentes, cada uma com a fonte indicada.
+- **[Resumo dos fatos](FATOS.md)**: reúne o que a documentação oficial diz sobre tamanhos, placas e velocidades, com a origem dos dados.
+- **[Cópia da documentação oficial](docs-oficiais/)**: guarda os textos do projeto Strata para consulta, quase todos em inglês.
+- **[Versões em inglês e espanhol](ferramentas/localizar_saida.py)**: trazem a tabela, as dicas, a conexão e as listas; no leitor, a saída traduzida também exige Python 3.
+
 ## O processo, do início ao fim
 
 1. 🧠 Você entende a cozinha: placa no balcão, RAM na despensa, SSD no porão.
