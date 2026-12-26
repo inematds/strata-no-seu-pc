@@ -69,3 +69,7 @@ The script uses Bash; translated output with QT_LANG=en or QT_LANG=es also requi
 ```sh
 QT_LANG=en bash ferramentas/qual_tamanho.sh
 ```
+
+## See also
+
+[Magnitude](https://inematds.github.io/magnitude/guia/en/): the same idea with another program, with a checker for your computer and a comparison of the two.
